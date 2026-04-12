@@ -1,0 +1,64 @@
+#include <stdio.h>
+
+#define MAX 100
+
+int stack[MAX];
+int top = -1;
+int size;
+
+void push(int value) {
+    if (top == size - 1) {
+        printf("Overflow\n");
+        return;
+    }
+    stack[++top] = value;
+}
+
+void pop() {
+    if (top == -1) {
+        printf("Underflow\n");
+        return;
+    }
+    printf("Popped: %d\n", stack[top--]);
+}
+
+void display() {
+    if (top == -1) {
+        printf("Stack is Empty\n");
+        return;
+    }
+
+    printf("Remaining Stack:\n");
+    for (int i = top; i >= 0; i--) {
+        printf("%d", stack[i]);
+        if (i > 0) {
+            printf(" ");
+        }
+    }
+}
+
+int main() {
+    int a, b, c, d, e;
+
+    scanf("%d", &size);
+
+    scanf("%d %d %d", &a, &b, &c);
+    scanf("%d %d", &d, &e);
+
+    push(a);
+    push(b);
+    push(c);
+
+    pop();
+
+    push(d);
+    push(e);
+
+    pop();
+    pop();
+    pop();
+
+    display();
+
+    return 0;
+}

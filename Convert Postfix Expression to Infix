@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 200
+#define SIZE 1000
+
+char stack[MAX][SIZE];
+int top = -1;
+
+void push(char str[]) {
+    top++;
+    strcpy(stack[top], str);
+}
+
+char* pop() {
+    return stack[top--];
+}
+
+int isOperator(char ch) {
+    return (ch == '+' || ch == '-' || ch == '*' || ch == '/' || ch == '^');
+}
+
+int main() {
+    char input[1000];
+    fgets(input, sizeof(input), stdin);
+
+    char *token = strtok(input, " \n");
+
+    while (token != NULL) {
+        if (strlen(token) == 1 && isOperator(token[0])) {
+            char op = token[0];
+
+            char right[SIZE], left[SIZE], temp[SIZE];
+
+            strcpy(right, pop());
+            strcpy(left, pop());
+
+            sprintf(temp, "(%s%c%s)", left, op, right);
+            push(temp);
+        } else {
+            push(token);
+        }
+
+        token = strtok(NULL, " \n");
+    }
+
+    printf("%s\n", pop());
+
+    return 0;
+}

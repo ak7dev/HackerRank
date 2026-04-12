@@ -1,0 +1,40 @@
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char s[10005];
+    char stack[10005];
+    int top = -1;
+
+    scanf("%s", s);
+
+    for (int i = 0; s[i] != '\0'; i++) {
+        char ch = s[i];
+
+        if (ch == '(' || ch == '{' || ch == '[') {
+            stack[++top] = ch;
+        } else {
+            if (top == -1) {
+                printf("%s is Invalid", s);
+                return 0;
+            }
+
+            char open = stack[top--];
+
+            if ((ch == ')' && open != '(') ||
+                (ch == '}' && open != '{') ||
+                (ch == ']' && open != '[')) {
+                printf("%s is Invalid", s);
+                return 0;
+            }
+        }
+    }
+
+    if (top == -1) {
+        printf("%s is Valid", s);
+    } else {
+        printf("%s is Invalid", s);
+    }
+
+    return 0;
+}

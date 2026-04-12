@@ -1,0 +1,168 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int task_id;
+    int arrival;
+    struct Node *next;
+} Node;
+
+typedef struct {
+    Node *head;
+    Node *tail;
+} Queue;
+
+void push(Queue *q, int task_id, int arrival) {
+    Node *newNode = (Node *)malloc(sizeof(Node));
+    newNode->task_id = task_id;
+    newNode->arrival = arrival;
+    newNode->next = NULL;
+
+    if (q->tail == NULL) {
+        q->head = q->tail = newNode;
+    } else {
+        q->tail->next = newNode;
+        q->tail = newNode;
+    }
+}
+
+Queue mergeQueues(Queue a, Queue b) {
+    Queue result;
+    result.head = result.tail = NULL;
+
+    if (a.head == NULL) return b;
+    if (b.head == NULL) return a;
+
+    Node dummy;
+    Node *curr = &dummy;
+    dummy.next = NULL;
+
+    Node *p = a.head;
+    Node *q = b.head;
+
+    while (p != NULL && q != NULL) {
+        if (p->arrival <= q->arrival) {
+            curr->next = p;
+            p = p->next;
+        } else {
+            curr->next = q;
+            q = q->next;
+        }
+        curr = curr->next;
+    }
+
+    if (p != NULL) {
+        curr->next = p;
+        result.tail = a.tail;
+    } else if (q != NULL) {
+        curr->next = q;
+        result.tail = b.tail;
+    } else {
+        result.tail = curr;
+    }
+
+    result.head = dummy.next;
+    if (result.tail == NULL) {
+        Node *temp = result.head;
+        while (temp != NULL && temp->next != NULL) {
+            temp = temp->next;
+        }
+        result.tail = temp;
+    }
+
+    return result;
+}
+
+void ageAll(Queue queues[]) {
+    Queue newQueues[11];
+    for (int i = 1; i <= 10; i++) {
+        newQueues[i].head = NULL;
+        newQueues[i].tail = NULL;
+    }
+
+    newQueues[10] = mergeQueues(queues[10], queues[9]);
+
+    for (int p = 9; p >= 2; p--) {
+        newQueues[p] = queues[p - 1];
+    }
+
+    for (int i = 1; i <= 10; i++) {
+        queues[i] = newQueues[i];
+    }
+}
+
+int main() {
+    int N;
+    scanf("%d", &N);
+
+    Queue queues[11];
+    for (int i = 1; i <= 10; i++) {
+        queues[i].head = NULL;
+        queues[i].tail = NULL;
+    }
+
+    int arrivalCounter = 0;
+
+    for (int i = 0; i < N; i++) {
+        int op;
+        scanf("%d", &op);
+
+        if (op == 1) {
+            int task_id, priority, execution_time;
+            scanf("%d %d %d", &task_id, &priority, &execution_time);
+
+            if (priority < 1) priority = 1;
+            if (priority > 10) priority = 10;
+
+            push(&queues[priority], task_id, arrivalCounter++);
+        }
+        else if (op == 2) {
+            int found = 0;
+            for (int p = 10; p >= 1; p--) {
+                if (queues[p].head != NULL) {
+                    Node *temp = queues[p].head;
+                    printf("%d\n", temp->task_id);
+
+                    queues[p].head = temp->next;
+                    if (queues[p].head == NULL) {
+                        queues[p].tail = NULL;
+                    }
+
+                    free(temp);
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                printf("-1\n");
+            }
+        }
+        else if (op == 3) {
+            ageAll(queues);
+        }
+        else if (op == 4) {
+            int found = 0;
+            for (int p = 10; p >= 1; p--) {
+                if (queues[p].head != NULL) {
+                    printf("%d\n", queues[p].head->task_id);
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                printf("-1\n");
+            }
+        }
+    }
+
+    for (int p = 1; p <= 10; p++) {
+        Node *curr = queues[p].head;
+        while (curr != NULL) {
+            Node *next = curr->next;
+            free(curr);
+            curr = next;
+        }
+    }
+
+    return 0;
+}

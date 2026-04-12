@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+
+long long powerLL(long long base, long long exp) {
+    long long result = 1;
+    while (exp > 0) {
+        if (exp % 2 == 1) {
+            result *= base;
+        }
+        base *= base;
+        exp /= 2;
+    }
+    return result;
+}
+
+int main() {
+    char s[1005];
+    fgets(s, sizeof(s), stdin);
+
+    long long stack[1005];
+    int top = -1;
+
+    char *token = strtok(s, " \n");
+
+    while (token != NULL) {
+        if (isdigit(token[0])) {
+            stack[++top] = atoll(token);
+        } else {
+            long long b = stack[top--];
+            long long a = stack[top--];
+
+            if (token[0] == '+') {
+                stack[++top] = a + b;
+            } else if (token[0] == '-') {
+                stack[++top] = a - b;
+            } else if (token[0] == '*') {
+                stack[++top] = a * b;
+            } else if (token[0] == '/') {
+                stack[++top] = a / b;
+            } else if (token[0] == '^') {
+                stack[++top] = powerLL(a, b);
+            }
+        }
+
+        token = strtok(NULL, " \n");
+    }
+
+    printf("%lld\n", stack[top]);
+    return 0;
+}

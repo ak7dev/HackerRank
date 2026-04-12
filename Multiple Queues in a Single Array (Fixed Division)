@@ -1,0 +1,88 @@
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int N, K;
+    scanf("%d %d", &N, &K);
+
+    int Q;
+    scanf("%d", &Q);
+
+    int arr[100];
+    int front[10], rear[10], count[10];
+
+    int capacity = N / K;
+
+    for (int i = 0; i < K; i++) {
+        front[i] = 0;
+        rear[i] = 0;
+        count[i] = 0;
+    }
+
+    while (Q--) {
+        char op[20];
+        scanf("%s", op);
+
+        if (strcmp(op, "ENQUEUE") == 0) {
+            int q, x;
+            scanf("%d %d", &q, &x);
+            q--;
+
+            if (count[q] == capacity) {
+                printf("Queue Overflow\n");
+            } else {
+                int start = q * capacity;
+                arr[start + rear[q]] = x;
+                rear[q] = (rear[q] + 1) % capacity;
+                count[q]++;
+            }
+        }
+        else if (strcmp(op, "DEQUEUE") == 0) {
+            int q;
+            scanf("%d", &q);
+            q--;
+
+            if (count[q] == 0) {
+                printf("Queue Underflow\n");
+            } else {
+                int start = q * capacity;
+                printf("%d\n", arr[start + front[q]]);
+                front[q] = (front[q] + 1) % capacity;
+                count[q]--;
+            }
+        }
+        else if (strcmp(op, "PEEK") == 0) {
+            int q;
+            scanf("%d", &q);
+            q--;
+
+            if (count[q] == 0) {
+                printf("Queue Underflow\n");
+            } else {
+                int start = q * capacity;
+                printf("%d\n", arr[start + front[q]]);
+            }
+        }
+        else if (strcmp(op, "DISPLAY") == 0) {
+            int q;
+            scanf("%d", &q);
+            q--;
+
+            if (count[q] == 0) {
+                printf("Queue Underflow\n");
+            } else {
+                int start = q * capacity;
+                for (int i = 0; i < count[q]; i++) {
+                    int index = (front[q] + i) % capacity;
+                    printf("%d", arr[start + index]);
+                    if (i < count[q] - 1) {
+                        printf(" ");
+                    }
+                }
+                printf("\n");
+            }
+        }
+    }
+
+    return 0;
+}

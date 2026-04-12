@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAXQ 100005
+#define MAXURL 101
+
+int main() {
+    int Q;
+    scanf("%d", &Q);
+
+    char backStack[MAXQ][MAXURL];
+    char forwardStack[MAXQ][MAXURL];
+    int backTop = 0, forwardTop = 0;
+
+    char current[MAXURL] = "home.com";
+    char command[20], url[MAXURL];
+
+    for (int i = 0; i < Q; i++) {
+        scanf("%s", command);
+
+        if (strcmp(command, "VISIT") == 0) {
+            scanf("%s", url);
+
+            strcpy(backStack[backTop++], current);
+            strcpy(current, url);
+
+            forwardTop = 0;
+        }
+        else if (strcmp(command, "BACK") == 0) {
+            if (backTop > 0) {
+                strcpy(forwardStack[forwardTop++], current);
+                strcpy(current, backStack[--backTop]);
+            }
+            printf("%s\n", current);
+        }
+        else if (strcmp(command, "FORWARD") == 0) {
+            if (forwardTop > 0) {
+                strcpy(backStack[backTop++], current);
+                strcpy(current, forwardStack[--forwardTop]);
+            }
+            printf("%s\n", current);
+        }
+        else if (strcmp(command, "CURRENT") == 0) {
+            printf("%s\n", current);
+        }
+    }
+
+    return 0;
+}

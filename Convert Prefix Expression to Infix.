@@ -1,0 +1,38 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+
+#define MAX 105
+#define LEN 205
+
+int main() {
+    char prefix[MAX];
+    char stack[MAX][LEN];
+    int top = -1;
+
+    scanf("%s", prefix);
+
+    int n = strlen(prefix);
+
+    for (int i = n - 1; i >= 0; i--) {
+        char ch = prefix[i];
+
+        if (isalnum(ch)) {
+            stack[++top][0] = ch;
+            stack[top][1] = '\0';
+        } else {
+            char left[LEN], right[LEN], temp[LEN];
+
+            strcpy(left, stack[top--]);
+            strcpy(right, stack[top--]);
+
+            snprintf(temp, sizeof(temp), "(%s%c%s)", left, ch, right);
+
+            strcpy(stack[++top], temp);
+        }
+    }
+
+    printf("%s\n", stack[top]);
+
+    return 0;
+}
